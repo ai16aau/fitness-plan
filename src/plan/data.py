@@ -1,15 +1,15 @@
 import json, datetime as dt
-START = dt.date(2026,11,28)
-FOCUS = {1:"Find your working weights; stop sets with about 3 reps spare",2:"Complete all sets and add reps",3:"Keep adding reps; go heavier where the app says so",
-4:"Add weight where earned; less pull-up assistance if ready",5:"Easy week: 2 sets, shorter sessions",6:"Back to full sets; first unassisted pull-up attempt",
+START = dt.date(2026,12,13)
+FOCUS = {1:"Find your working weights; stop sets with about 3 reps spare",2:"Easy week: 2 sets, shorter sessions",3:"Back to full sets; complete all sets and add reps",
+4:"Keep adding reps; go heavier where the app says so",5:"Add weight where earned; less pull-up assistance if ready",6:"First unassisted pull-up attempt",
 7:"Add weight where earned; less pull-up assistance if ready",8:"Highest volume week",9:"Strength focus; unassisted pull-up test",
-10:"Easy week: 2 sets, recover before the final push",11:"Controlled personal bests; one or two pull-up attempts",12:"Final week: test 1 to 2 pull-ups, take your final measurements"}
+10:"Easy week: 2 sets, keep moving while you're away",11:"Controlled personal bests; one or two pull-up attempts",12:"Final week: test 1 to 2 pull-ups, take your final measurements"}
 TESTS = {6,9,11,12}
 weeks=[]
 for n in range(1,13):
     s=START+dt.timedelta(weeks=n-1); e=s+dt.timedelta(days=6)
-    typ = "Deload" if n in (5,10) else ("Calibration" if n==1 else "Normal")
-    rir = "3 to 4" if n in (5,10) else ("3" if n==1 else "2")
+    typ = "Deload" if n in (2,10) else ("Calibration" if n==1 else "Normal")
+    rir = "3 to 4" if n in (2,10) else ("3" if n==1 else "2")
     weeks.append(dict(n=n,start=s.isoformat(),end=e.isoformat(),label=f"{s.day} {s.strftime('%b')} to {e.day} {e.strftime('%b')}",
         ab="A" if n%2 else "B",type=typ,rir=rir,test=n in TESTS,focus=FOCUS[n]))
 LOC=["Third Space","Office gym","PureGym","Home"]

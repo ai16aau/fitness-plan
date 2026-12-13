@@ -91,7 +91,7 @@ S["Fri"]=dict(title="Pilates and bands (low effort)",kcal=1500,home=True,list=[W
  X("pa",2,"15",[V(ALL,"Band pull-apart","pull-up band","Band_Pull_Apart","Red or yellow band","Arms straight at chest height, pull the band apart, squeeze your shoulder blades.",kg=False)]),
  X("sup",2,"10 (3-second hold)",[V(ALL,"Superman hold","mat","Superman","Bodyweight","Lift arms and legs a little off the floor, hold 3 seconds, lower.",kg=False)])],
  note="If you missed a gym day this week, do that session today instead.")
-S["Sat"]=dict(title="Home strength",kcal=1700,home=True,list=[WALK,
+S["Sat"]=dict(title="Full-body strength",kcal=1700,home=True,list=[WALK,
  X("hbss",3,"8 to 15 per leg",[V(ALL,"Bulgarian split squat","dumbbells + sofa","Split_Squat_with_Dumbbells","7 kg in each hand","Back foot on the sofa. Lower over 3 seconds, push up through the front heel.")]),
  X("hsl",3,"10 to 15 per leg",[V(ALL,"Single-leg Romanian deadlift","dumbbells","Kettlebell_One-Legged_Deadlift","7 kg","Stand on one leg, hinge forwards as the back leg lifts, flat back.")]),
  X("hpl",3,"3 to 8",[V(ALL,"Band-assisted pull-up","bar + band","Band_Assisted_Pull-Up","Green or purple band","Step into the band from a step. Chest to the bar, lower slowly.",kg=False)]),
@@ -200,9 +200,12 @@ CLS={"Mon":"Extra if you like: Apple Fitness+ Treadmill 20 min (walk or run), or
 for d in S: S[d]["cls"]=CLS[d]
 CLASSES=["Fitness+ Treadmill run","Fitness+ Treadmill walk","Fitness+ Strength","Fitness+ Core","Fitness+ Pilates","Fitness+ Yoga","Fitness+ HIIT","Fitness+ Cycling","Fitness+ Rowing","Fitness+ Dance","Fitness+ Kickboxing","Fitness+ Mindful Cooldown","Fitness+ Meditation","Fitness+ Time to Walk","Fitness+ Time to Run","Third Space Pilates","Third Space reformer Pilates","Third Space yoga","Third Space strength class","Third Space boxing","Third Space dance","Outdoor run","Other"]
 EQUIP=["machine","cable","barbell","Smith machine","dumbbells","bench","mat","loop band","pull-up band","bodyweight","other"]
-ACTTYPES=[["Cardio",["Treadmill walk","Treadmill run","Outdoor walk","Outdoor run","Exercise bike","Rowing machine","Cross trainer","Stair climber","Swimming","Hike"]],
+ACTTYPES=[["Walking",["Walk","Dog walk","Treadmill walk","Hike"]],
+ ["Cardio",["Treadmill run","Outdoor run","Exercise bike","Outdoor cycling","Rowing machine","Cross trainer","Stair climber","Skipping"]],
+ ["Sports",["Archery","Badminton","Basketball","Boxing","Climbing","Cricket","Football","Golf","Gymnastics","Hockey","Horse riding","Ice skating","Martial arts","Netball","Padel","Rowing (on water)","Rugby","Skiing or snowboarding","Squash","Surfing","Swimming","Table tennis","Tennis","Volleyball"]],
+ ["Mind and body",["Yoga","Pilates","Dance","Stretching"]],
  ["Apple Fitness+",[c for c in CLASSES if c.startswith("Fitness+")]],["Third Space classes",[c for c in CLASSES if c.startswith("Third Space")]],
- ["Other",["Dance","Sport","Stretching","Other"]]]
+ ["Other",["Other"]]]
 DATA=dict(classes=CLASSES,acttypes=ACTTYPES,equip=EQUIP,weeks=weeks,sess=S,rules=RULES,progress=PROGRESS,days=DAYS,daynames=DAYNAME,locs=LOCS)
 json.dump(DATA,open("data3.json","w"),ensure_ascii=False)
 ids=set()

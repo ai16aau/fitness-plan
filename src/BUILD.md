@@ -11,6 +11,14 @@ These are the source files the live site (`index.html`, `sw.js`, `img/`) is buil
 | `build3.py` | Builds `site/index.html`, `sw.js` and `img/`, plus the offline `Fitness-Plan-App.html` |
 | `myimg/` | Custom photos (the Matrix assisted pull-up machine at The Gym Group) |
 
+## Quick rebuild (no photo changes)
+
+When only plan data, CSS or JS change: run `python3 data3.py`, then `python3 build_splice.py fitness-vNN` from the build folder. It rebuilds `site/index.html` and `sw.js` using the photos already in the repo's `img/` folder.
+
+## Exercise library
+
+`lib/exercises.json` is a slim copy of free-exercise-db (873 exercises with photos). Photos load from jsDelivr, pinned to commit `583f22e9361376e76762d4bb95129254717a6cb5`.
+
 ## Steps
 
 1. Exercise photos come from [free-exercise-db](https://github.com/yuhonas/free-exercise-db). Clone it (sparse checkout of the exercises used is enough) to `/home/claude/fedb`.

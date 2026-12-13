@@ -458,3 +458,5 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .wrow{display:grid;gap:3px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 0;font:inherit;color:var(--ink);cursor:pointer}
 .wrow i{display:block;height:6px;border-radius:3px;background:linear-gradient(to right,var(--brand) var(--w),var(--line) var(--w))}
 .weeks12 button{min-width:0}
+select[data-swap]{width:100%;max-width:100%;min-width:0;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-overflow:ellipsis}
+.location-card{min-width:0}

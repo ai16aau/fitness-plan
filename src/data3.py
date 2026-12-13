@@ -1,7 +1,7 @@
 import json,sys
 sys.path.insert(0,'/home/claude/plan')
 from data import weeks,RULES,PROGRESS,DAYS,DAYNAME
-LOCS=["Any gym","Third Space","Office gym","PureGym","Gym Group","Home"]
+LOCS=["Other gym","Third Space","Office gym","PureGym","Gym Group","Home"]
 GYMS=["Third Space","PureGym","Gym Group"]; ALLG=GYMS+["Office gym"]; ALL=LOCS
 def V(where,name,equip,img,start,cue,reps=None,kg=True,unit=None,assist=False):
     d=dict(where=where,name=name,equip=equip,img=img,start=start,cue=cue,reps=reps,kg=kg,unit=unit)
@@ -193,13 +193,13 @@ for d_,s_ in S.items():
 # generic gym: copy the closest big-gym version of each exercise, without Ayo's own machine numbers
 import re as _re
 def anygym(x):
-    if x.get("kind")=="walk" or any("Any gym" in v["where"] for v in x["v"]):return
+    if x.get("kind")=="walk" or any("Other gym" in v["where"] for v in x["v"]):return
     src=None
     for L in ["PureGym","Third Space","Gym Group","Office gym"]:
         src=next((v for v in x["v"] if L in v["where"]),None)
         if src:break
     if not src:return
-    v=copy.deepcopy(src);v["where"]=["Any gym"];v.pop("_spec",None);v["name"]=v["name"].replace(" (Matrix)","")
+    v=copy.deepcopy(src);v["where"]=["Other gym"];v.pop("_spec",None);v["name"]=v["name"].replace(" (Matrix)","")
     if _re.search(r"you've done|your working weight|you did|bring yours",v["start"]) or v["equip"] in ("machine","cable"):v["start"]="Start light: a weight you can lift for the reps with 2 to 3 to spare"
     x["v"].append(v)
 for d_,s_ in S.items():

@@ -460,3 +460,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .weeks12 button{min-width:0}
 select[data-swap]{width:100%;max-width:100%;min-width:0;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-overflow:ellipsis}
 .location-card{min-width:0}
+.account-panel{display:grid;gap:10px;margin-bottom:14px}.account-panel input{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.oauth-btns{display:grid;gap:8px;margin:10px 0}
+.oauth-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:48px}
+.oauth-btn small{opacity:.7}
+.oauth-btn:focus-visible{outline:3px solid var(--accent,#2b6);outline-offset:2px}

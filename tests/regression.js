@@ -59,7 +59,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   const r=await p.evaluate(()=>({start:D.weeks[0].start,end:D.weeks[11].end,days:D.days.join(),w2:D.weeks[1],tests:D.weeks.filter(w=>w.test).map(w=>w.n).join(),easy:D.weeks.filter(w=>w.type==='Deload').map(w=>w.n).join(),pos:[W,DI,TW,TD].join(),title:(document.querySelector('.today-hero h1')||{}).textContent,chips:[...document.querySelectorAll('.strip .chip')].map(c=>c.textContent.slice(0,3)).join()}));
   ok(r.start==='2026-12-13'&&r.end==='2027-03-06'&&r.days==='Sun,Mon,Tue,Wed,Thu,Fri,Sat'&&r.chips==='Sun,Mon,Tue,Wed,Thu,Fri,Sat','plan runs Sun 13 Dec 2026 to Sat 6 Mar 2027, Sunday first');
   ok(r.easy==='2,10'&&r.tests==='6,9,11,12'&&r.w2.label==='20 Dec to 26 Dec'&&/Easy week/.test(r.w2.focus),'easy weeks are 2 and 10; pull-up tests in weeks 6, 9, 11 and 12');
-  ok(r.pos==='1,0,1,0'&&/Gentle mobility/.test(r.title||''),'opens on week 1, day 1 (Sunday) with Sunday\'s session: '+r.title);}
+  ok(r.pos==='1,0,1,0'&&/Full body and pull-ups/.test(r.title||''),'opens on week 1, day 1 (Sunday) with Sunday\'s session: '+r.title);}
 
  // 9. Everything logged before the restart moves to week 0 so "last time" still works; logs made since stay in week 1
  {const OLD="2026-11-19T20:00:00.000Z",LASTWK="2026-11-26T19:00:00.000Z",SAT="2026-12-13T08:00:00.000Z";

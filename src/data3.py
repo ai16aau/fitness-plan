@@ -1,7 +1,7 @@
 import json,sys
 sys.path.insert(0,'/home/claude/plan')
 from data import weeks,RULES,PROGRESS,DAYS,DAYNAME
-LOCS=["Third Space","Office gym","PureGym","Gym Group","Home"]
+LOCS=["Any gym","Third Space","Office gym","PureGym","Gym Group","Home"]
 GYMS=["Third Space","PureGym","Gym Group"]; ALLG=GYMS+["Office gym"]; ALL=LOCS
 def V(where,name,equip,img,start,cue,reps=None,kg=True,unit=None,assist=False):
     d=dict(where=where,name=name,equip=equip,img=img,start=start,cue=cue,reps=reps,kg=kg,unit=unit)
@@ -189,6 +189,22 @@ for d_,s_ in S.items():
                     if not (v_["name"]=="Dumbbell shoulder press" and "Home" in v_["where"]):v_["start"]=sp_["start"]
                 if v_["name"]=="Dumbbell shoulder press" and "Home" in v_["where"]:v_["start"]="Two dumbbells, one in each hand: 4 kg, or 7 kg when 15 reps is easy"
                 v_["how"]=sp_["how"];v_["_spec"]=1
+
+# generic gym: copy the closest big-gym version of each exercise, without Ayo's own machine numbers
+import re as _re
+def anygym(x):
+    if x.get("kind")=="walk" or any("Any gym" in v["where"] for v in x["v"]):return
+    src=None
+    for L in ["PureGym","Third Space","Gym Group","Office gym"]:
+        src=next((v for v in x["v"] if L in v["where"]),None)
+        if src:break
+    if not src:return
+    v=copy.deepcopy(src);v["where"]=["Any gym"];v.pop("_spec",None);v["name"]=v["name"].replace(" (Matrix)","")
+    if _re.search(r"you've done|your working weight|you did|bring yours",v["start"]) or v["equip"] in ("machine","cable"):v["start"]="Start light: a weight you can lift for the reps with 2 to 3 to spare"
+    x["v"].append(v)
+for d_,s_ in S.items():
+    for k_ in ("A","B","list"):
+        for x_ in s_.get(k_,[]):anygym(x_)
 
 CLS={"Mon":"Extra if you like: Apple Fitness+ Treadmill 20 min (walk or run), or Apple Fitness+ Time to Walk",
  "Tue":"Only if you can't get to a gym: Apple Fitness+ Strength (upper body), 20 to 30 min",

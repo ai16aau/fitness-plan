@@ -465,3 +465,6 @@ select[data-swap]{width:100%;max-width:100%;min-width:0;font-size:16px;padding:1
 .oauth-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:48px}
 .oauth-btn small{opacity:.7}
 .oauth-btn:focus-visible{outline:3px solid var(--accent,#2b6);outline-offset:2px}
+.unit-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.unit-toggle button{padding:12px;border-radius:12px;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:inherit;font:inherit;font-weight:600;min-height:48px;cursor:pointer}
+.unit-toggle button.on{background:var(--accent,#0a63d6);border-color:var(--accent,#0a63d6);color:#fff}

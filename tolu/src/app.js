@@ -229,7 +229,7 @@ function render(){MEMO={};BEST=null;const wk=D.weeks[W-1],day=DAYS[DI];
  if(TAB==="Today"||TAB==="Week"){h+=`<div class="strip">${DAYS.map((d,i)=>`<button class="chip ${i===DI&&TAB==="Today"?"on":""} ${dayDone(W,i)?"done":""} ${W===TW&&i===TD?"today":""}" data-di="${i}">${d}<b>${dateOf(W,i).getDate()}</b></button>`).join("")}</div>`}
  const content=TAB==="Today"?today2(wk,day):TAB==="Progress"?progressView(wk):TAB==="Week"?week(wk):planView();
  h+=`<div class="sync" id="sync" aria-live="polite"></div></header><main class="screen screen-${TAB.toLowerCase()}">${content}</main></div><nav class="tabbar" aria-label="Main">${[["Today","calendar"],["Progress","chart"],["Week","list"],["Plan","settings"]].map(([t,i])=>`<button class="${TAB===t?"on":""}" data-tab="${t}" ${TAB===t?'aria-current="page"':""}><div aria-hidden="true">${icon(i)}</div>${t}</button>`).join("")}</nav>`;
- document.getElementById("app").innerHTML=h;bind();bindAccount();enhanceA11y();updSync()}
+ document.getElementById("app").innerHTML=h;bind();bindAccount();document.querySelectorAll("[data-unit]").forEach(b=>b.onclick=()=>{put("cfg-unit",{v:b.dataset.unit});render()});unitPass(document.getElementById("app"));enhanceA11y();updSync()}
 function card(e,r,key,lt){const P=plan2(lt,r);const _home=locOf(W,DAYS[DI])==="Home"&&!r.assist&&(r.equip.startsWith("dumbbell")||/dumbbell/i.test(r.load||""));
  const chk=esc(JSON.stringify({home:_home,have:homeDBs(),pair:r.load==="kg per dumbbell",assist:!!r.assist,prev:lt?Math.max(0,...lt.s.map(x=>num(x.kg)).filter(Boolean)):0}));const plan=setsN(e,W,r),ns=plan+(get(key).extra||0);const S=get(key).s||[];const kg=r.kg!==false;const all=S.filter(x=>x&&x.done).length>=plan;const def=String(r.reps).split(" ")[0];
  return`<div class="ex ${all?"all":""}">${pics(r.img,r.name)}<div class="body"><span class="eq">${eqIcon(r.equip)} ${esc(r.equip)}</span>${e.custom?'<span class="eq" style="background:var(--amber2)">Your exercise</span>':""}
@@ -300,7 +300,7 @@ function plan(){const n=Object.keys(DB).length;
  <h3>12 weeks</h3><table class="cal"><tr><th>Week</th><th>Dates</th><th>Focus</th></tr>${D.weeks.map(w=>`<tr class="${w.n===TW?"cur":""}" data-w="${w.n}"><td>${w.n}${w.type==="Deload"?" 🟡":""}${w.test?" 🎯":""}</td><td>${w.label}</td><td>${esc(w.focus)}</td></tr>`).join("")}</table>
  <p style="font-size:13px;color:var(--mute)">🟡 easy week (2 sets) · tap a week to open it</p>
  <button class="btn alt" id="exp">⬇️ Download backup</button><label class="btn alt" style="text-align:center">⬆️ Restore from backup<input type="file" id="imp" accept=".json,application/json" style="display:none"></label><button class="btn alt" id="csv">📊 Download log as spreadsheet (CSV)</button>
- <h3>Home dumbbells</h3><p style="font-size:14px">Enter the dumbbell weights available at home, separated by commas. The app will not suggest a heavier home weight than the ones listed here. 2.3 kg is 5 lb.</p><div class="row"><input aria-label="Home dumbbell weights in kilograms" data-o="cfg-homedb" data-f="v" value="${esc(get("cfg-homedb").v||"")}" placeholder="For example, 2.3, 4, 7"></div>
+ <h3>Home dumbbells</h3><p class="keepkg" style="font-size:14px">Enter the dumbbell weights available at home, separated by commas. The app will not suggest a heavier home weight than the ones listed here. 2.3 kg is 5 lb.</p><div class="row keepkg"><input aria-label="Home dumbbell weights in kilograms" data-o="cfg-homedb" data-f="v" value="${esc(get("cfg-homedb").v||"")}" placeholder="For example, 2.3, 4, 7"></div>
  ${measTable()}
  <h3>Apple Watch ring goals</h3><table class="cal"><tr><th>🔴 Move</th><th>🟢 Exercise</th><th>🔵 Stand</th></tr><tr><td>450 kcal a day</td><td>30 min a day</td><td>10 hours a day</td></tr></table><p style="font-size:14px">The same every day for all 12 weeks.</p>
  <p style="font-size:14px">Set these on your watch (Fitness app on iPhone, your profile, Change Goals). Move counts active calories only, not the calories your body burns at rest. If the Week tab says you're well above or below the Move goal, use its suggestion.</p>
@@ -484,7 +484,7 @@ function bindAccount(){const g=x=>document.getElementById(x);
  if(g("acc-back"))g("acc-back").onclick=()=>{ACC.step="email";ACC.err="";render()};
  if(g("acc-sync"))g("acc-sync").onclick=()=>cloudSync().then(render);
  if(g("acc-out"))g("acc-out").onclick=async()=>{try{await SB.auth.signOut()}catch(e){}SBU=null;cloudMsg="";render()}}
-function planView(){return accountPanel()+planView0()}
+function planView(){return unitPanel()+accountPanel()+planView0()}
 function planView0(){const n=Object.keys(DB).length,syncState=C.token?`<div class="sync-state on"><span>${icon("cloud")}</span><div><b>Sync is on</b><small>${C.last?"Last synced "+new Date(C.last).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"Ready to sync"} · code ${esc((C.gist||"pending").slice(-6))}</small></div></div><div class="button-row"><button class="btn" id="syncnow">Sync now</button><button class="btn alt" id="pairlink">Copy pairing link</button><button class="btn alt" id="unsync">Turn off</button></div><div class="tip" id="pairmsg"></div>`:`<div class="sync-state"><span>${icon("cloud")}</span><div><b>Back up your progress</b><small>Keep your phone and laptop in sync with a private GitHub gist.</small></div></div><details class="inline-help"><summary>How to create a sync token</summary><ol><li>In GitHub, open Settings → Developer settings → Personal access tokens.</li><li>Create a classic token with only the <b>gist</b> permission.</li><li>Paste it below. You can also paste a pairing link from another device.</li></ol></details><label class="field-label" for="tok">GitHub token or pairing link</label><input class="wide-input" id="tok" placeholder="Paste token or pairing link" autocomplete="off" type="password"><button class="btn" id="connect">Turn on sync</button>`;
  return `<section class="plan-hero"><div><span class="eyebrow">Your programme</span><h1>Plan, tracking and settings</h1><p>Everything beyond the daily workout, organised in one place.</p></div><div class="plan-week"><b>${W}</b><span>current week</span></div></section>
  <section class="plan-overview"><div><span>Programme</span><b>12 weeks</b><small>${D.weeks[0].label.split(" to ")[0]} → ${D.weeks[11].label.split(" to ")[1]}</small></div><div><span>Current focus</span><b>${esc(D.weeks[W-1].type)}</b><small>${esc(D.weeks[W-1].focus)}</small></div><div><span>Saved locally</span><b>${n} entries</b><small>on this device</small></div></section>
@@ -512,7 +512,25 @@ function restartPlan(iso){if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)||iso<startMin()||i
 
 function go(dx){DI+=dx;if(DI>6){if(W<12){W++;DI=0}else DI=6}if(DI<0){if(W>1){W--;DI=6}else DI=0}render();scrollTo(0,0)}
 function bar(){const b=document.getElementById("pbar");if(!b)return;let[c,t]=dayStat(W,DI);const visible=[...document.querySelectorAll(".workout-section .completion-badge")];if(visible.length){c=0;t=0;visible.forEach(x=>{const p=x.textContent.split("/").map(Number);c+=p[0]||0;t+=p[1]||0})}const pc=t?100*c/t:0;b.style.width=pc+"%";const p=b.closest(".prog");if(p)p.setAttribute("aria-valuenow",String(Math.round(pc)));const dial=document.querySelector(".progress-dial");if(dial){dial.style.setProperty("--progress",pc*3.6+"deg");const n=dial.querySelector("b"),s=dial.querySelector("span");if(n)n.textContent=Math.round(pc)+"%";if(s)s.textContent=c+" of "+t+" sets"}const count=document.querySelector(".section-count");if(count)count.textContent=c+"/"+t+" sets";const ch=document.querySelector(`.chip[data-di="${DI}"]`);if(ch)ch.classList.toggle("done",dayDone(W,DI))}
-function setv(k,j,f,v){DB[k]=DB[k]||{};DB[k].s=DB[k].s||[];DB[k].s[j]=DB[k].s[j]||{};DB[k].s[j][f]=v;save(k)}
+function setv(k,j,f,v){DB[k]=DB[k]||{};DB[k].s=DB[k].s||[];DB[k].s[j]=DB[k].s[j]||{};const x=DB[k].s[j];if(f==="kg"&&isLb()){x.kg=toKg(v);x.lb=v}else{x[f]=v;if(f==="kg")delete x.lb}save(k)}
+const LBK=2.20462,DEFUNIT="lb";
+const isLb=()=>((DB["cfg-unit"]&&DB["cfg-unit"].v)||DEFUNIT)==="lb";
+function toKg(v){const n=num(v);return n?String(+(n/LBK).toFixed(3)):v}
+function lbNum(k){const x=k*LBK;return x>=10?Math.round(x):Math.round(x*2)/2}
+function lbOf(kg,raw){return raw!=null&&raw!==""?raw:(num(kg)?String(lbNum(num(kg))):kg||"")}
+function lbText(t){if(!/kg|kilo/i.test(t)||/\blb\b|\bpounds?\b/.test(t))return t;
+ return t.replace(/(\d+(?:\.\d+)?)(\s*(?:to|-|–|or)\s*)(\d+(?:\.\d+)?)\s*kg\b/g,(m,a,b,c)=>lbNum(+a)+b+lbNum(+c)+" lb").replace(/(\d+(?:\.\d+)?)\s*kg\b/g,(m,a)=>lbNum(+a)+" lb").replace(/\bkg\b/g,"lb").replace(/kilograms/g,"pounds").replace(/Kilograms/g,"Pounds")}
+function unitPass(root){if(!root)return;if(!isLb()){root.querySelectorAll('input[data-f="kg"][data-k]').forEach(i=>{const x=((get(i.dataset.k).s||[])[+i.dataset.j])||{};if(x.lb!=null&&num(x.kg))i.value=String(+num(x.kg).toFixed(1))});root.querySelectorAll('input[data-f="kg"][data-o]').forEach(i=>{const x=get(i.dataset.o);if(x.lb!=null&&num(x.kg))i.value=String(+num(x.kg).toFixed(1))});
+ const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=tw.nextNode()){if(/\d\.\d\d+\s*kg/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/(\d+\.\d\d+)(\s*kg)/g,(m,a,b)=>+(+a).toFixed(1)+b)}return}
+ root.querySelectorAll('input[data-f="kg"]').forEach(i=>{let raw=null,kg=i.value;if(i.dataset.k){const x=((get(i.dataset.k).s||[])[+i.dataset.j])||{};raw=x.lb;kg=x.kg}else if(i.dataset.o){const x=get(i.dataset.o);raw=x.lb;kg=x.kg}i.value=lbOf(kg,raw)});
+ const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=tw.nextNode()){if(n.parentElement&&n.parentElement.closest(".keepkg,script,style"))continue;const v=lbText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+ root.querySelectorAll("[aria-label],[placeholder],[title]").forEach(el=>{if(el.closest(".keepkg"))return;["aria-label","placeholder","title"].forEach(a=>{const v=el.getAttribute(a);if(v){const w=lbText(v);if(w!==v)el.setAttribute(a,w)}})})}
+function unitMigrate(){if(DEFUNIT!=="lb"||DB["cfg-unitmig"])return;const t=now();
+ for(const k of Object.keys(DB)){const r=DB[k];let ch=false;if(r&&Array.isArray(r.s))r.s.forEach(x=>{if(x&&x.kg!=null&&x.kg!==""&&x.lb==null&&num(x.kg)){x.lb=String(x.kg);x.kg=toKg(x.kg);ch=true}});
+  if(/^m-/.test(k)&&r&&r.kg&&r.lb==null&&num(r.kg)){r.lb=String(r.kg);r.kg=toKg(r.kg);ch=true}if(ch)r.t=t}
+ DB["cfg-unitmig"]={v:1,t};try{LS&&LS.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+unitMigrate();
+function unitPanel(){const lb=isLb();return`<section class="dash-panel unit-panel"><span class="eyebrow">Weights</span><h2>Show weights in</h2><div class="unit-toggle" role="group" aria-label="Weight unit"><button data-unit="kg" aria-pressed="${!lb}" class="${lb?"":"on"}">Kilograms (kg)</button><button data-unit="lb" aria-pressed="${lb}" class="${lb?"on":""}">Pounds (lb)</button></div><p class="tip">Type weights in the unit you pick. Everything you've already logged converts automatically.</p></section>`}
 function bind(){const $=id=>document.getElementById(id),Q=s=>document.querySelectorAll(s),day=DAYS[DI];
  const pvMonth=dx=>{const[y,m]=(PV.m||ymKey(dateOf(W,DI))).split("-").map(Number);const d=new Date(y,m-1+dx,1);PV.m=ymKey(d);render()};
  $("prev").onclick=()=>TAB==="Progress"&&PV.mode==="month"?pvMonth(-1):TAB==="Progress"&&PV.mode==="all"?null:(TAB==="Today"||(TAB==="Progress"&&PV.mode==="day"))?go(-1):(W>1&&(W--,render()));
@@ -526,9 +544,9 @@ function bind(){const $=id=>document.getElementById(id),Q=s=>document.querySelec
  Q("[data-tab]").forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;RST.open=false;RST.ask=false;render();scrollTo(0,0)});
  Q("[data-w]").forEach(b=>b.onclick=()=>{W=+b.dataset.w;TAB="Week";render();scrollTo(0,0)});
  Q("input[data-f][data-k]").forEach(i=>i.oninput=()=>setv(i.dataset.k,+i.dataset.j,i.dataset.f,i.value));
- Q("input[data-chk]").forEach(i=>i.onchange=()=>{const w=document.querySelector(`[data-warn="${i.dataset.k}"]`),m=kgCheck(i.value,JSON.parse(i.dataset.chk));
+ Q("input[data-chk]").forEach(i=>i.onchange=()=>{const w=document.querySelector(`[data-warn="${i.dataset.k}"]`),m=kgCheck(isLb()?toKg(i.value):i.value,JSON.parse(i.dataset.chk));if(isLb()&&m.fix!=null)m.fix=lbNum(m.fix);if(m.msg&&isLb())m.msg=lbText(m.msg);
   if(m.fix!=null){i.value=m.fix;setv(i.dataset.k,+i.dataset.j,"kg",String(m.fix))}if(w){w.style.display=m.msg?"block":"none";w.textContent=m.msg||""}});
- Q("[data-o]").forEach(i=>{const f=()=>{put(i.dataset.o,{[i.dataset.f]:i.value});const tt=document.querySelector(".tot");};i.oninput=f;i.onchange=f});
+ Q("[data-o]").forEach(i=>{const f=()=>{if(i.dataset.f==="kg"&&isLb())put(i.dataset.o,{kg:toKg(i.value),lb:i.value});else put(i.dataset.o,i.dataset.f==="kg"?{kg:i.value,lb:null}:{[i.dataset.f]:i.value});const tt=document.querySelector(".tot");};i.oninput=f;i.onchange=f});
  Q("[data-flag]").forEach(b=>b.onclick=()=>{const k=b.dataset.flag;put(k,{done:!get(k).done});render()});
  Q("[data-rest]").forEach(b=>b.onclick=()=>{const k=b.dataset.rest;put(k,{v:!get(k).v});render()});
  Q("[data-skipcu]").forEach(b=>b.onclick=()=>{const k=b.dataset.skipcu;put(k,{v:!get(k).v});render()});

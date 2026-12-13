@@ -472,3 +472,14 @@ select[data-swap]{width:100%;max-width:100%;min-width:0;font-size:16px;padding:1
 .unit-mini span{opacity:.75;margin-right:2px}
 .unit-mini button{min-width:52px;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:inherit;font:inherit;font-weight:600;cursor:pointer}
 .unit-mini button.on{background:var(--accent,#0a63d6);border-color:var(--accent,#0a63d6);color:#fff}
+.alt-btn{margin:8px 0 4px;width:100%;justify-content:center}
+.link-btn{background:none;border:0;color:var(--accent,#0a63d6);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:4px 0}
+.alt-panel{border:1px solid var(--line,#ddd);border-radius:14px;padding:12px;margin:8px 0;display:grid;gap:10px;min-width:0}
+.alt-scope{display:flex;flex-wrap:wrap;gap:12px;font-size:14px}
+.alt-scope label{display:flex;align-items:center;gap:6px;min-height:40px}
+.alt-q{width:100%;max-width:100%;box-sizing:border-box}
+.alt-list{display:grid;gap:6px;max-height:340px;overflow-y:auto}
+.alt-item{display:flex;align-items:center;gap:10px;text-align:left;padding:8px;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer;min-height:56px;min-width:0}
+.alt-item img,.alt-item .xs-ico{width:56px;height:42px;object-fit:cover;border-radius:8px;flex:none}
+.alt-item span{display:flex;flex-direction:column;min-width:0}
+.alt-item small{opacity:.7}

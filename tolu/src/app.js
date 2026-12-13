@@ -105,16 +105,36 @@ const get=k=>DB[k]||{};const put=(k,o)=>{DB[k]={...(DB[k]||{}),...o};MEMO={};sav
 function base(d,ab){const s=D.sess[d];return s[ab]||s.list}
 function customs(w,d,any){return Object.keys(DB).filter(k=>k.startsWith("cx-")).map(k=>({...DB[k],id:k})).filter(c=>any||(!c.del&&c.day===d&&(c.week==="all"||+c.week===w))).map(c=>({id:c.id,custom:true,sets:+c.sets||3,reps:c.reps||"8 to 12",unit:c.unit||"reps",
   v:[{where:D.locs,name:c.name,equip:c.equip||"other",img:c.img||"",ximg:c.ximg||null,start:c.start||"Your choice",cue:c.note||"Your own exercise.",kg:c.kg!==false,load:c.load||undefined,how:c.how||undefined}]}))}
-function res(e,loc){const v=(e.v||[]).find(x=>x.where.includes(loc))||e.v[0];const main=e.v[0];return{...v,reps:v.reps||e.reps,swap:v!==main&&v.name!==main.name?main.name:""}}
+function res(e,loc,wd){const v=(e.v||[]).find(x=>x.where.includes(loc))||e.v[0];const main=e.v[0];const r0={...v,reps:v.reps||e.reps,swap:v!==main&&v.name!==main.name?main.name:""};
+ const a=altOf(e,loc,wd);if(!a||norm(a.name)===norm(r0.name))return r0;
+ return{...r0,name:a.name,img:a.img||"",ximg:a.ximg||null,equip:a.equip||"other",assist:!!a.assist,load:a.load||undefined,kg:a.kg!==false,how:a.how||undefined,
+  start:a.start||"Start light: find a weight you can lift for the reps with 2 to 3 to spare",cue:a.cue||`Swapped in for ${r0.name}. It works the same muscles${a.m?" ("+a.m+")":""}.`,swap:"",alt:r0.name}}
+function altOf(e,loc,wd){const id=e.bid||e.id;const t=wd&&DB[`${wd}-alt-${id}`];if(t&&t.none)return null;const a=(t&&t.name)?t:DB[`alt-${loc}-${id}`];return a&&a.name?a:null}
+let ALTUI={id:null,q:"",c:[]};
+function altCands(e,r0){const out=[],K2=n=>String(n).toLowerCase().replace(/[^a-z0-9]/g,""),seen=new Set([K2(r0.name)]);const add=o=>{if(!o||seen.has(K2(o.name)))return;seen.add(K2(o.name));out.push(o)};
+ (e.v||[]).forEach(v=>add({name:v.name,img:v.img||"",ximg:v.ximg||null,equip:v.equip,load:v.load,cue:v.cue,how:v.how,assist:!!v.assist,kg:v.kg!==false,src:"plan"}));
+ if(LIB){const me=LIB.find(x=>(r0.img&&x.i[0].startsWith(r0.img+"/"))||norm(x.n)===norm(r0.name));const m=me&&me.m;
+  const ord=["machine","cable","dumbbell","barbell","e-z curl bar","kettlebells","bands","body only","exercise ball","medicine ball","other"];
+  if(m)LIB.filter(x=>x.c==="strength"&&x.m===m).sort((a,b)=>(ord.indexOf(a.e)+1||99)-(ord.indexOf(b.e)+1||99)||a.n.localeCompare(b.n)).forEach(x=>add({name:x.n,ximg:x.i.map(u=>LIBIMG+u),equip:x.e,kg:x.e!=="body only",m,src:"lib"}))}
+ return out}
+function altPanel(e,r){const id=e.bid||e.id,loc=locOf(W,DAYS[DI]),base=r.alt||r.name;if(ALTUI.id!==id)return"";
+ if(!LIB){loadLib()&&loadLib().then(()=>render());}
+ const e0=exById(id)||e,r0=(e0.v||[]).find(x=>x.where.includes(loc))||e0.v[0];ALTUI.c=altCands(e0,r0);const q=(ALTUI.q||"").toLowerCase().trim(),lc=x=>String(x||"").toLowerCase();
+ const list=ALTUI.c.filter(o=>!q||lc(o.name).includes(q)||lc(o.equip).includes(q)).slice(0,25);
+ return`<div class="alt-panel"><b>Swap ${esc(base)} for something that works the same muscles</b>
+ <div class="alt-scope" role="group" aria-label="How long to swap"><label><input type="radio" name="alt-scope-${esc(id)}" value="today" checked> Just today</label><label><input type="radio" name="alt-scope-${esc(id)}" value="gym"> Every time at ${esc(loc)}</label></div>
+ <input class="alt-q" data-altq="${esc(id)}" placeholder="Filter, for example cable or machine" value="${esc(ALTUI.q||"")}" aria-label="Filter alternatives">
+ <div class="alt-list">${list.length?list.map(o=>{const u=o.ximg?o.ximg[0]:(IMG[o.img]||[])[0];return`<button class="alt-item" data-altpick="${ALTUI.c.indexOf(o)}" data-altid="${esc(id)}">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:`<span class="xs-ico">${icon("camera")}</span>`}<span><b>${esc(o.name)}</b><small>${esc(o.equip||"")}</small></span></button>`}).join(""):`<p class="tip">${LIB?"No matches. Try another word.":"Loading alternatives…"}</p>`}</div>
+ <button class="mini-btn" data-altclose>Cancel</button></div>`}
 const ACTK=(w,d)=>[`${w}-${d}-class`,`${w}-${d}-act2`,`${w}-${d}-act3`,`${w}-${d}-act4`];
 const actsOf=(w,d)=>ACTK(w,d).map(k=>({k,a:get(k)})).filter(x=>DB[x.k]);
 const insteadDone=(w,d)=>actsOf(w,d).some(x=>x.a.done&&x.a.mode==="instead");
 const norm=n=>n.replace(/, slow$/,"");
-function ownItems(w,d){const loc=locOf(w,d),sw=get(`${w}-${d}-swap`).v,src=sw&&D.sess[sw]?sw:d;return[...base(src,wkOf(w).ab).filter(e=>e.kind!=="walk"&&(!e.only||e.only.includes(loc))),...customs(w,d)].map(e=>({e,r:res(e,loc)}))}
+function ownItems(w,d){const loc=locOf(w,d),sw=get(`${w}-${d}-swap`).v,src=sw&&D.sess[sw]?sw:d;return[...base(src,wkOf(w).ab).filter(e=>e.kind!=="walk"&&(!e.only||e.only.includes(loc))),...customs(w,d)].map(e=>({e,r:res(e,loc,`${w}-${d}`)}))}
 // everything planned for a day, including sets left over from the day before (ignores the rest-day flag)
 function planned(w,d,depth=0){const mk=`p${w}-${d}-${depth}`;if(MEMO[mk])return MEMO[mk];const loc=locOf(w,d);const items=ownItems(w,d);
  if(depth<1){const[pw,pd]=prevDay(w,DAYS.indexOf(d));if(pw>=1)leftovers(pw,pd,depth+1).forEach(x=>{
-  const r=res(x.e,loc),same=items.find(y=>norm(y.r.name)===norm(r.name));
+  const r=res(x.e,loc,`${w}-${d}`),same=items.find(y=>norm(y.r.name)===norm(r.name));
   if(same){same.r={...same.r,add:(same.r.add||0)+x.rem,from:[...new Set([...(same.r.from||[]),...x.from])]}}
   else items.push({e:{...x.e,id:`cu-${pw}-${DAYS[pd]}-${x.e.bid||x.e.id}`,bid:x.e.bid||x.e.id,cu:x.from[0]},r:{...r,fixed:x.rem,from:x.from}})})}
  return MEMO[mk]=items}
@@ -160,7 +180,7 @@ function exById(id){id=String(id).replace(/^(cu-\d+-[A-Za-z]{3}-)+/,"");if(id.st
 function bests(){if(BEST)return BEST;BEST={};const HAVE=homeDBs(),MAXH=Math.max(...HAVE);
  for(const k of Object.keys(DB)){const m=k.match(/^((?:arch-)*)(\d+)-([A-Z][a-z]{2})-(.+)$/);if(!m||NONSET.test(m[4]))continue;
   const sets=(DB[k].s||[]).filter(x=>x&&+x.r>0);if(!sets.length)continue;const e=exById(m[4]);if(!e)continue;
-  const loc=(DB[`${m[1]}${m[2]}-${m[3]}-loc`]||{}).v||defLoc(m[3]),r=res(e,loc),name=norm(r.name),B=BEST[name]=BEST[name]||{name:r.name,assist:!!r.assist,kg:0,kgReps:0,reps:0,repsKg:0,t:""};
+  const loc=(DB[`${m[1]}${m[2]}-${m[3]}-loc`]||{}).v||defLoc(m[3]),r=res(e,loc,`${m[1]}${m[2]}-${m[3]}`),name=norm(r.name),B=BEST[name]=BEST[name]||{name:r.name,assist:!!r.assist,kg:0,kgReps:0,reps:0,repsKg:0,t:""};
   sets.forEach(x=>{let kg=num(x.kg);const reps=+x.r;if(kg&&loc==="Home"&&r.load==="kg per dumbbell"&&kg>MAXH)kg=kg/2<=MAXH?kg/2:MAXH;
    if(kg&&(!B.kg||(B.assist?kg<B.kg:kg>B.kg)||(kg===B.kg&&reps>B.kgReps))){B.kg=kg;B.kgReps=reps}
    if(reps>B.reps||(reps===B.reps&&kg>B.repsKg)){B.reps=reps;B.repsKg=kg}});if((DB[k].t||"")>B.t)B.t=DB[k].t||""}
@@ -170,7 +190,7 @@ function bestTxt(B){if(!B)return"";const unit=B.assist?" kg assist":" kg";const 
 function lastTime(w,di,e,name){const one=(ww,dd)=>{const d=DAYS[dd];
   const ids=listFor(ww,d).flatMap(g=>g.items).filter(({e:x,r:rr})=>(x.custom&&x.id===e.id)||(!x.custom&&rr.name===name)).map(({e:x})=>x.id);
   for(const id of ids){const L=get(K(ww,d,id));const s=(L.s||[]).filter(x=>x&&(x.r||x.kg));if(!s.length)continue;
-   const R=res(e,locOf(ww,d));
+   const R=res(e,locOf(ww,d),`${ww}-${d}`);
    return{txt:`Last time (${ww?`week ${ww}, ${d}`:`before the restart, ${d}`}): `+s.map(x=>(x.r||"?")+(x.kg?` @ ${x.kg} kg${R.assist?" assist":""}`:"")).join(", "),s,R,plan:Math.min(e.sets,setsN(e,ww,R)),t:L.t||""}}return null};
  for(let ww=w;ww>=1;ww--)for(let dd=(ww===w?di-1:6);dd>=0;dd--){const r=one(ww,dd);if(r)return r}
  let best=null;for(let dd=6;dd>=0;dd--){const r=one(0,dd);if(r&&(!best||r.t>best.t))best=r}return best}
@@ -321,7 +341,7 @@ function card2(e,r,key,lt){const P=plan2(lt,r);const home=locOf(W,DAYS[DI])==="H
  return `<article class="ex exercise-card ${all?"all":""}">${pics(r.img,r.name,r.ximg)}<div class="body">
  <div class="exercise-top"><div><span class="eyebrow">${eqIcon(r.equip)} ${esc(r.equip)}</span><h3 class="name">${esc(r.name)}</h3></div><span class="completion-badge">${done}/${target}</span></div>
  <div class="prescription"><div><b>${count}</b><span>sets</span></div><div><b>${esc(r.reps)}</b><span>${e.unit==="secs"?"seconds":"reps"}</span></div><div class="accent"><b>${esc(P?P.t:r.start)}</b><span>${P?"today":"start"}</span></div></div>
- ${carry}${r.swap?`<div class="swap">Adapted for ${esc(locOf(W,DAYS[DI]))}: ${esc(r.swap)}</div>`:""}${side}
+ ${carry}${r.swap?`<div class="swap">Adapted for ${esc(locOf(W,DAYS[DI]))}: ${esc(r.swap)}</div>`:""}${r.alt?`<div class="swap">Swapped in for ${esc(r.alt)} <button class="link-btn" data-altback="${esc(e.bid||e.id)}">Back to ${esc(r.alt)}</button></div>`:""}${e.custom?"":`<button class="mini-btn alt-btn" data-alt="${esc(e.bid||e.id)}" aria-expanded="${ALTUI.id===(e.bid||e.id)}">⇄ ${r.alt?"Swap again":"Equipment busy or missing? Swap exercise"}</button>`}${altPanel(e,r)}${side}
  <details class="technique"><summary><span>Technique & setup</span><span aria-hidden="true">＋</span></summary><div class="technique-copy">${r.how?`<p><b>Setup</b> ${esc(r.how)}</p>`:""}<p><b>Focus</b> ${esc(r.cue)}</p>
  ${IMG[r.img]&&!ownPhoto(r.name,r.img,r.ximg)?`<label class="mini-btn">${icon("camera")}Use my own photo<input type="file" accept="image/*" data-photo="${esc(r.name)}" hidden></label>`:""}</div></details>
  ${lt?`<div class="progression"><span>Last time</span><b>${esc(lt.txt)}</b><small>${esc(P.h)}</small></div>`:""}${(B=>B?`<div class="progression best"><span>Your best so far</span><b>${esc(bestTxt(B))}</b></div>`:"")(bestFor(r.name))}
@@ -548,6 +568,13 @@ function bind(){const $=id=>document.getElementById(id),Q=s=>document.querySelec
  Q("input[data-chk]").forEach(i=>i.onchange=()=>{const w=document.querySelector(`[data-warn="${i.dataset.k}"]`),m=kgCheck(isLb()?toKg(i.value):i.value,JSON.parse(i.dataset.chk));if(isLb()&&m.fix!=null)m.fix=lbNum(m.fix);if(m.msg&&isLb())m.msg=lbText(m.msg);
   if(m.fix!=null){i.value=m.fix;setv(i.dataset.k,+i.dataset.j,"kg",String(m.fix))}if(w){w.style.display=m.msg?"block":"none";w.textContent=m.msg||""}});
  Q("[data-o]").forEach(i=>{const f=()=>{if(i.dataset.f==="kg"&&isLb())put(i.dataset.o,{kg:toKg(i.value),lb:i.value});else put(i.dataset.o,i.dataset.f==="kg"?{kg:i.value,lb:null}:{[i.dataset.f]:i.value});const tt=document.querySelector(".tot");};i.oninput=f;i.onchange=f});
+ Q("[data-alt]").forEach(b=>b.onclick=()=>{ALTUI={id:ALTUI.id===b.dataset.alt?null:b.dataset.alt,q:"",c:[]};render()});
+ Q("[data-altclose]").forEach(b=>b.onclick=()=>{ALTUI={id:null,q:"",c:[]};render()});
+ Q("[data-altq]").forEach(i=>i.oninput=()=>{ALTUI.q=i.value;const pos=i.selectionStart;render();const n=document.querySelector("[data-altq]");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}});
+ Q("[data-altpick]").forEach(b=>b.onclick=()=>{const o=ALTUI.c[+b.dataset.altpick],id=b.dataset.altid;if(!o)return;const sc=(document.querySelector(`input[name="alt-scope-${id}"]:checked`)||{}).value||"today";
+  const rec={name:o.name,img:o.img||"",ximg:o.ximg||null,equip:o.equip||"other",load:o.load||"",cue:o.cue||"",how:o.how||"",assist:!!o.assist,kg:o.kg!==false,m:o.m||"",none:false};
+  if(sc==="gym"){put(`alt-${locOf(W,DAYS[DI])}-${id}`,rec);put(`${W}-${DAYS[DI]}-alt-${id}`,{name:"",none:false})}else put(`${W}-${DAYS[DI]}-alt-${id}`,rec);ALTUI={id:null,q:"",c:[]};render()});
+ Q("[data-altback]").forEach(b=>b.onclick=()=>{const id=b.dataset.altback,gk=`alt-${locOf(W,DAYS[DI])}-${id}`;if(get(gk).name)put(gk,{name:""});put(`${W}-${DAYS[DI]}-alt-${id}`,{name:"",none:true});render()});
  Q("[data-flag]").forEach(b=>b.onclick=()=>{const k=b.dataset.flag;put(k,{done:!get(k).done});render()});
  Q("[data-rest]").forEach(b=>b.onclick=()=>{const k=b.dataset.rest;put(k,{v:!get(k).v});render()});
  Q("[data-skipcu]").forEach(b=>b.onclick=()=>{const k=b.dataset.skipcu;put(k,{v:!get(k).v});render()});
